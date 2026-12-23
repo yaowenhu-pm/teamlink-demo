@@ -1,4 +1,6 @@
-# TeamLink on Alibaba Cloud ECS
+# TeamLink on Alibaba Cloud ECS (historical)
+
+The public site runs on [Cloudflare Pages](CLOUDFLARE.md). This guide covers the optional Node host only.
 
 This target serves the public site, same-origin intro video and the existing room
 API from one Node.js 24 process. SQLite stores fresh rooms on the ECS data disk;
@@ -30,6 +32,7 @@ Copy only these release paths into a new directory such as
 server/             (tests/build script may be omitted at runtime)
 worker/rooms.mjs
 worker/interpret.mjs
+worker/byte-range.mjs
 web/scene-model.mjs  (server-side model import; do not omit)
 drizzle/            (SQL and its migration history)
 build/public/       (all prepared static assets and media)

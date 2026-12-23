@@ -2,7 +2,7 @@
 
 一片可以一起修改的风景。拖动对象、画出落叶路线，或说一句话，让想法变成眼前的变化。
 
-**[在线体验](https://teamlink.yaowenhu.cn/) · [手势实验](https://teamlink.yaowenhu.cn/gesture/)**
+**[在线体验](https://teamlink.yaowenhu.cn/) · [手势实验](https://teamlink.yaowenhu.cn/gesture/) · [Pages 备用入口](https://teamlink-yaowenhu.pages.dev/)**
 
 ## 三步体验
 
@@ -60,12 +60,13 @@ PORT=4328 npm run preview
 
 打开 <http://127.0.0.1:4328>。以上配置仅供本地开发；运行测试使用 `npm test`。
 
-豆包对话需在启动前设置服务端环境变量 `CLAW_API_KEY`；未设置时可手动编辑和使用基础调景指令。部署与环境配置见[部署说明](deploy/README.md)。
+本地默认使用基础调景指令和 SQLite。线上由 Cloudflare Pages 提供网站，Pages Functions 处理共享房间，D1 保存房间状态，Workers AI 解析对话。GitHub 保存源代码，GitHub Pages 入口继续跳转到主站。发布步骤见[免费部署说明](deploy/CLOUDFLARE.md)。
 
 ## 使用说明
 
 - 共创房间约每 1–2 秒同步，链接有效 6 小时；持有链接的人可以读取和修改房间。
-- 共创风景及消息保存在服务端。发送对话时，当前消息和场景参数会经 ClawHunt 发送给豆包；请使用演示内容。
+- 发送对话时，Cloudflare Workers AI 会收到本次消息和当前风景的数值参数。模型不会收到房间链接、历史对话、对象坐标或摄像头画面。请只使用适合共享的演示内容。
+- 全站每天最多受理 200 次 AI 请求，实际可用量还受 Cloudflare 免费额度影响。AI 不可用时可以继续直接调景。房间同步另受动态请求和数据库额度约束。
 - 对话用于调整已有的风景元素。本项目使用独立演示数据，未接入真实团队资料。
 
 更多细节：[验证记录](docs/VERIFICATION.md) · [识别依赖与许可](web/vendor/hand-vision/manifest.json)

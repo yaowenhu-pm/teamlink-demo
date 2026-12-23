@@ -3,6 +3,8 @@
 import { FilesetResolver, HandLandmarker } from './vision_bundle.mjs';
 import { createGestureTaskLoader } from '../../gesture-loading.mjs?v=235a9d3bc167';
 
+import { fetchVisionAsset } from '../../gesture-parts.mjs?v=4badfbe8f844';
+
 export { FilesetResolver, HandLandmarker };
 
 export const handVisionAssets = Object.freeze({
@@ -21,6 +23,11 @@ const pinnedAssets = new Map([
 
 const loadTask = createGestureTaskLoader({
   persistentCache: true,
+  fetchImpl: (url, options) => {
+    const original = new URL(url);
+    original.searchParams.delete('v');
+    return fetchVisionAsset(url, options, pinnedAssets.get(original.href));
+  },
   // Keep useModule=false: this pinned copy includes the classic resolver pair.
   resolveFileset: () => FilesetResolver.forVisionTasks(handVisionAssets.wasmRoot),
   modelUrl: handVisionAssets.modelAssetPath,

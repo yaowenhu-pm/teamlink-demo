@@ -111,7 +111,7 @@ function renderMessages(){
  else if(last.kind==='patch')status('直接调整 · 已同步到同一风景');
  else if(last.kind==='undo')status('已撤销 · 同一风景已更新');
  else if(last.kind==='unsupported')status('可以再试试改变船、山、树木、时间或风雨。');
- else status(room.mode==='ai'?'豆包理解 · 修改已同步到同一风景':'调景指令模式 · 修改已同步');
+ else status(room.mode==='ai'?'AI 调景 · 修改已同步到同一风景':'调景指令模式 · 修改已同步');
 }
 function acceptState(state){
  if(!state||!state.scene||!Number.isSafeInteger(state.revision))throw Error('服务器状态无效');
@@ -296,7 +296,20 @@ codePanel=mountCodePanel($('#code-editor-mount'),{
 });
 render();requestAnimationFrame(animate);hideOpening=setTimeout(()=>$('#opening').classList.add('quiet'),12000);
 if(room)quietOpening();ensureRoom().catch(error=>{setConnection('未连接');status(error.message);});
-fetch('/api/health',{cache:'no-store'}).then(r=>r.json()).then(info=>{if(info.mode==='commands')$('#model-note').textContent='当前为调景指令模式，支持明确的时间、树木、风雨等命令，没有调用大模型。';}).catch(()=>{});
+fetch('/api/health',{cache:'no-store'}).then(r=>r.json()).then(info=>{
+ if(!info.ok)return;
+ let privacy;
+ if(info.mode==='commands'){
+  privacy='当前使用基础调景指令，不会把消息发送给大模型。';
+  $('#model-note').textContent='当前为调景指令模式，支持明确的时间、树木、风雨等命令。';
+ }else if(info.mode==='ai'){
+  privacy=info.provider==='workers-ai'
+   ?'本次对话和当前风景的数值参数会发送给 Cloudflare Workers AI。摄像头画面和历史消息不会发送给模型。'
+   :'本次对话和当前风景参数会通过 ClawHunt 网关发送给豆包。';
+ }
+ if(privacy)for(const note of $$('[data-model-privacy]'))note.textContent=privacy;
+}).catch(()=>{});
+
 
 function keyboardViewport(){const viewport=window.visualViewport;if(!viewport)return;const immersive=document.body.classList.contains('controller')||document.body.classList.contains('focus-mode');const lift=Math.max(0,innerHeight-viewport.height-viewport.offsetTop);document.documentElement.style.setProperty('--keyboard-offset',(immersive?lift:0)+'px');const wasOpen=document.body.classList.contains('keyboard-open');document.body.classList.toggle('keyboard-open',lift>80);if(!immersive&&lift>80&&!wasOpen&&document.activeElement===$('#instruction'))$('#compose').scrollIntoView({block:'center',behavior:reduced?'instant':'smooth'});}
 window.visualViewport?.addEventListener('resize',keyboardViewport);window.visualViewport?.addEventListener('scroll',keyboardViewport);$('#instruction').addEventListener('focus',quietOpening);

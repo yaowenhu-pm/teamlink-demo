@@ -3,6 +3,8 @@ import { constants } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { extname, relative, resolve, sep, basename } from 'node:path';
 import { pipeline } from 'node:stream/promises';
+import { HttpError, byteRange } from '../worker/byte-range.mjs';
+export { HttpError, byteRange };
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -12,10 +14,6 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8', '.zip': 'application/zip',
   '.wasm': 'application/wasm',
 };
-export class HttpError extends Error {
-  constructor(status, message) { super(message); this.status = status; }
-}
-
 /** Validate before WHATWG URL normalization can conceal encoded dot segments. */
 export function requestTarget(target) {
   if (typeof target !== 'string' || !target.startsWith('/') || target.startsWith('//') || target.includes('#')) throw new HttpError(400, 'Bad request target');
@@ -31,23 +29,6 @@ function inside(base, target) {
   const part = relative(base, target);
   return part !== '' && part !== '..' && !part.startsWith('..' + sep) && !part.startsWith(sep);
 }
-export function byteRange(header, size) {
-  if (!header) return null;
-  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
-  if (!match || (!match[1] && !match[2]) || !size) throw new HttpError(416, 'Range not satisfiable');
-  let start, end;
-  if (!match[1]) {
-    const suffix = Number(match[2]);
-    if (!Number.isSafeInteger(suffix) || suffix <= 0) throw new HttpError(416, 'Range not satisfiable');
-    start = Math.max(0, size - suffix); end = size - 1;
-  } else {
-    start = Number(match[1]); end = match[2] ? Number(match[2]) : size - 1;
-    if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start > end || start >= size) throw new HttpError(416, 'Range not satisfiable');
-    end = Math.min(end, size - 1);
-  }
-  return { start, end };
-}
-
 export async function createStaticHandler({ webRoot, mediaRoot }) {
   const roots = { web: await realpath(webRoot), media: await realpath(mediaRoot) };
   const fingerprints = new Map();

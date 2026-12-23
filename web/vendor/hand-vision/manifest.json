@@ -184,8 +184,8 @@
     },
     {
       "path": "loader.mjs",
-      "bytes": 2490,
-      "sha256": "d84acb664ca0ecfdf0027eefee9287b33f8ccc2eda972d20635a5603b5793556",
+      "bytes": 2754,
+      "sha256": "13f81f392d0cb73c8afb23d97e10922af401fd552b724a9248487d2b4425c6df",
       "role": "TeamLink integration wrapper; authored locally."
     },
     {

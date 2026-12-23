@@ -523,7 +523,7 @@ async function startCamera() {
   $('#camera-note').textContent = '优先读取本机缓存；首次可能下载约 10 MB。文件准备好后仍需初始化识别，然后才请求相机权限。';
   let pendingStream = null, pendingDetector = null;
   try {
-    const {createHandLandmarker} = await waitForPreparation(import('../vendor/hand-vision/loader.mjs?v=d84acb664ca0'), controller.signal);
+    const {createHandLandmarker} = await waitForPreparation(import('../vendor/hand-vision/loader.mjs?v=13f81f392d0c'), controller.signal);
     if (session !== epoch) return;
     pendingDetector = await createHandLandmarker({numHands: 2}, {signal:controller.signal, onProgress:progress => { if (session === epoch) loadingProgress(progress); }});
     if (session !== epoch) { pendingDetector.close(); return; }

@@ -250,7 +250,7 @@ export function mountWorldGestures(stage,host) {
   const session=++epoch,controller=new AbortController();loadController=controller;cameraUI('loading');loading({phase:'checking-cache',loaded:0,total:1});status('准备本机识别，完成后请求相机权限。');
   let pendingStream=null,pendingDetector=null;
   try{
-   const loaderUrl='/vendor/hand-vision/loader.mjs?v=d84acb664ca0';
+   const loaderUrl='/vendor/hand-vision/loader.mjs?v=13f81f392d0c';
    const {createHandLandmarker}=await wait(import(loaderUrl),controller.signal);if(session!==epoch)return;
    pendingDetector=await createHandLandmarker({numHands:2},{signal:controller.signal,onProgress:p=>{if(session===epoch)loading(p);}});if(session!==epoch){pendingDetector.close();return;}
    detector=pendingDetector;pendingDetector=null;status('识别已准备好，请允许使用摄像头。');$('loading-detail').textContent='等待摄像头权限…';

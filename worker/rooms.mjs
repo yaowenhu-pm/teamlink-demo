@@ -208,7 +208,7 @@ async function aiCommand(db, row, value, requestHash, mode, interpret) {
   catch {
     const latest = await first(db, GET_ROOM, row.id);
     const failed = latest?.busy_nonce === value.nonce ? await finishAi(db, latest, value.nonce, contents(latest).scene,
-      '解释请求未能完成，没有修改场景。同一请求不会再次调用模型；可使用新请求再试。', 'failed', mode) : latest;
+      'AI 暂时不可用，本次没有修改场景。你仍可直接调景，同一请求不会重复调用模型。', 'failed', mode) : latest;
     fail(503, 'INTERPRETATION_UNAVAILABLE', '这次解释未完成，场景未被修改。', failed ? await operationState(db, failed, value.nonce, mode) : undefined);
   }
   // Re-read after the external wait: a nonce result or a newer revision takes precedence.

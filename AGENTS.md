@@ -10,12 +10,13 @@ Do not simulate synchronization, model responses, online members or completed wo
 - Author browser files in `web/`, portable API files in `worker/`, the Node host in `server/`, and schema in
   `db/schema.ts`. Keep generated Drizzle SQL and metadata in `drizzle/`.
 - `npm run build` bundles browser files and same-origin media into `build/public/`.
-  Do not hand-edit generated build output. Node.js 24 and SQLite run the primary site
-  at `https://teamlink.yaowenhu.cn` on the user's Aliyun server.
-- Preserve other sites on that server and existing apex/www/beauty/reader/ops DNS.
-  Use isolated TeamLink releases, runtime, systemd service, database and Nginx vhost.
-  Do not publish future updates to Sites by default. Keep its previous identity only
-  as historical configuration; GitHub Pages should direct visitors to the primary domain.
+  Do not hand-edit generated build output. Use `npm run build:cloudflare` and
+  `deploy/CLOUDFLARE.md` for the primary site at `https://teamlink.yaowenhu.cn`.
+  Cloudflare Pages serves static assets and runs `worker/cloudflare.mjs` for
+  same-origin APIs and media byte ranges. Keep Node.js 24 and SQLite for local use.
+- Preserve other sites on the former host and existing apex/www/beauty/reader/ops DNS.
+  Keep GitHub Pages pointing to the primary domain. Publish the Pages project
+  separately from source control. Keep Sites as historical configuration.
 - `npm run build:sites` retains the historical Worker build for compatibility.
 - Generate migrations with `npm run db:generate`. Keep them bounded and schema-only;
   append rather than editing applied history. Never create or alter tables from
@@ -23,7 +24,7 @@ Do not simulate synchronization, model responses, online members or completed wo
 
 ## Shared rooms and model calls
 
-- The deployed SQLite database is the shared source of truth through the D1-compatible
+- Cloudflare D1 is authoritative in production. Local SQLite uses a D1-compatible
   adapter. Preserve capability authorization, same-origin
   writes, payload limits, nonce idempotency and revision CAS. A stale response must
   not overwrite a newer scene.
@@ -33,9 +34,9 @@ Do not simulate synchronization, model responses, online members or completed wo
   Persist a pending nonce before an external
   request; replay must not call the model again. Show actual pending, failed,
   unsupported and applied outcomes.
-- Conversations use ClawHunt and the configured Doubao model through the server
-  adapter. Each call sends the current instruction and scene. Make this third-party
-  transfer and shared-room visibility clear to visitors.
+- Production uses the Workers AI binding with the current instruction and numeric
+  scene parameters only. Keep the legacy Node provider isolated and never use it
+  for fallback on Pages. Disclose the active service and shared-room visibility.
 - Validate every proposed patch with the scene model and compute actual changes
   before applying. Never execute generated code or accept arbitrary tool/URL
   requests. If no model is configured, label the limited command parser honestly.
